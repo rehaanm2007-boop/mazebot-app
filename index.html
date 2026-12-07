@@ -193,8 +193,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <div class="bars gaps" id="col-gaps"></div>
     <div class="note mono" id="col-taught">Taught: not read yet</div>
     <div class="note">The bars show how far this reading is from each taught colour (<b>shorter = closer</b>, it picks the shortest).
-      If RED or GREEN never wins on the pad, teach it again on the TEST page, right on the pad, in the same light as the run.
-      If the floor and a pad are too close, raise <b>BRIGHTNESS WEIGHT</b> (TUNE page).</div>
+      If RED or GREEN never wins on the pad, teach it again on the TEST page, right on the pad, in the same light as the run.</div>
     <div class="row"><button class="btn small" id="col-refresh">READ TAUGHT COLOURS</button></div>
   </div>
   <div class="card">
@@ -345,7 +344,7 @@ input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 
     <h2>SQUARE UP</h2>
     <div class="note">Same corridor, but when it stops it turns by how crooked it thinks it is (no 90), so it should end
       pointing <b>exactly</b> down the corridor. Check it against the walls.
-      Over-corrects or wrong way? try <b>SQUARE = 1</b> (encoders only) or raise <b>SQ MIN cm</b>.
+      Over-corrects or turns the wrong way? In the sketch, change <b>SQUARE = 2</b> to 1 (encoders only) near the top.
       Still crooked the same way every time? the turns themselves are off: tune LEFT / RIGHT TURN.</div>
     <div class="row"><button class="btn org" data-pid="q">SQUARE TEST</button></div>
     <div class="note mono" id="sq-note">Last stop: --</div>
@@ -484,54 +483,22 @@ const DEFS = [
     up: "Faster way home and second run.", dn: "Safer.",
     when: "ONE CORRIDOR passes AT FAST (TEST page). Raise it 5 at a time." },
   { g: "SPEED", id: 4, n: "TURN SPEED", min: 50, max: 255, step: 1,
-    what: "Spin speed for the first part of a turn (TURN SLOW % of it).",
+    what: "Spin speed for the first two thirds of a turn.",
     up: "Quicker turns, but it coasts past the angle more.",
     dn: "Slower, more exact turns.",
     when: "turns land in a different place each time (lower it)." },
   { g: "SPEED", id: 5, n: "TURN CRAWL", min: 40, max: 150, step: 1,
-    what: "Spin speed for the last part of a turn.",
+    what: "Spin speed for the last third of a turn.",
     up: "Finishes the turn faster, less exact.",
     dn: "Lands the angle better. Too low and it stops short.",
     when: "it gets STUCK at the end of a turn (raise it)." },
-  { g: "SPEED", id: 30, n: "RAMP mm", min: 0, max: 200, step: 5,
-    what: "How far it takes to speed up from CRAWL to full speed at the start of each drive. Starts at 50.",
-    up: "Gentler starts (less wheel slip, less twist).", dn: "Gets to speed sooner.",
-    when: "it twists or jerks sideways when it pulls away (up)." },
 
-  { g: "SQUARE UP (stop straight, then turn)", id: 23, n: "SQUARE", min: 0, max: 2, step: 1,
-    what: "The wall PID tilts it a few degrees to get back to the middle, so it used to stop crooked and the 90 came out crooked. 0 = off (like v9). 1 = encoders: undo the tilt since the last turn. 2 = encoders + walls: also uses the side walls to see how crooked it started, so errors can't add up. Starts at 2.",
-    up: "Trusts more (2 = walls too).", dn: "Trusts less (0 = off).",
-    when: "the SQUARE TEST (TEST page, step 3) over-corrects or goes the wrong way: try 1." },
-  { g: "SQUARE UP (stop straight, then turn)", id: 24, n: "SQ MAX °", min: 0, max: 45, step: 1,
-    what: "The biggest crookedness it will fix at one stop. A fix bigger than this is cut down to this. Starts at 20.",
-    up: "Can fix a really crooked stop.", dn: "Safer if a bad reading ever makes a silly fix.",
-    when: "it sometimes makes a wild turn at a stop (down)." },
-  { g: "SQUARE UP (stop straight, then turn)", id: 26, n: "SQ MIN cm", min: 2, max: 30, step: 0.5,
-    what: "How many cm of side wall it must drive past before it believes what the walls say about its angle (a short bit of wall = a shaky answer). Starts at 6.",
-    up: "Only trusts long walls (steadier).", dn: "Uses shorter walls too.",
-    when: "the SQ numbers on the RUN page jump about with W (up)." },
-  { g: "SQUARE UP (stop straight, then turn)", id: 25, n: "SETTLE ms", min: 0, max: 1000, step: 10,
-    what: "How long it waits after stopping before it looks around and turns, so it has stopped rocking. Starts at 150.",
-    up: "Calmer, more exact turns, slower run.", dn: "Faster run.",
-    when: "turns start while it's still rocking (up)." },
 
-  { g: "BRAKING", id: 16, n: "BRAKE ms", min: 0, max: 150, step: 1,
+  { g: "DISTANCE MATHS", id: 16, n: "BRAKE ms", min: 0, max: 150, step: 1,
     what: "How long it pushes backward to stop, at a wall, an opening or after a turn.",
     up: "Stops shorter. Too much = it jerks backward.",
     dn: "Rolls on further after stopping.",
     when: "it rolls on after stopping (up) or hops backward (down)." },
-  { g: "BRAKING", id: 28, n: "BRAKE POWER %", min: 0, max: 150, step: 1,
-    what: "How hard it pushes backward when braking, as % of the speed it was going. v9 always used 100.",
-    up: "Harder stop.", dn: "Softer stop: less twist if one wheel grips more.",
-    when: "it twists when it stops (down) or slides past the stop (up)." },
-  { g: "BRAKING", id: 29, n: "HOLD ms", min: 0, max: 300, step: 5,
-    what: "After pushing back, it shorts the motor wires (\"fast stop\") for this long to lock the wheels. Starts at 60.",
-    up: "Wheels held longer.", dn: "Lets go sooner.",
-    when: "it still rolls a bit after the brake (up)." },
-  { g: "BRAKING", id: 27, n: "SLOW ZONE cm", min: 0, max: 40, step: 0.5,
-    what: "It starts slowing down to CRAWL this many cm before STOP cm. Starts at 15.",
-    up: "Slows sooner: gentler, more exact stops.", dn: "Keeps speed longer.",
-    when: "it overshoots front walls (up)." },
 
   { g: "STEERING · OUTER LOOP (wall PID)", id: 6, n: "Kp", min: 0, max: 10, step: 0.1,
     what: "P: how many DEGREES it points back toward the middle for each cm it is off. 3 = 2 cm off → point 6° back.",
@@ -553,23 +520,11 @@ const DEFS = [
     up: "Can correct bigger mistakes, like a crooked turn.",
     dn: "Safer, and it stops straighter.",
     when: "it can't get back to the middle (up), or it swerves hard at a wall (down)." },
-  { g: "STEERING · OUTER LOOP (wall PID)", id: 33, n: "I LIMIT", min: 0, max: 50, step: 0.5,
-    what: "Cap on the I sum (anti-windup), in cm × seconds. Starts at 10.",
-    up: "I can build up a bigger correction.", dn: "I can't run away as far.",
-    when: "after a long lean it swings the other way for ages (down)." },
-  { g: "STEERING · OUTER LOOP (wall PID)", id: 34, n: "D TIME ms", min: 20, max: 500, step: 10,
-    what: "D is measured over this long, not one loop, because the sonar jitters a few mm every loop. Starts at 100.",
-    up: "Smoother D, reacts later.", dn: "Faster D, more jitter.",
-    when: "the blue line is spiky (up)." },
   { g: "STEERING · INNER LOOP (encoders)", id: 9, n: "ENC_K", min: 0, max: 8, step: 0.1,
     what: "How hard the encoders hold the angle the walls asked for. This is what keeps it straight ALL the time. Starts at 2.",
     up: "Holds the angle tighter. Too high = fast wiggle.",
     dn: "Smoother, but it curves more.",
     when: "the STRAIGHT TEST curves (up), or it wiggles fast left-right (down)." },
-  { g: "STEERING · INNER LOOP (encoders)", id: 35, n: "STEER MAX", min: 0, max: 150, step: 1,
-    what: "The most PWM the steering may add to one wheel and take from the other. Starts at 60.",
-    up: "Can steer harder.", dn: "Gentler steering, can't swing as hard.",
-    when: "it swerves violently (down) or can't hold straight on a weak motor (up)." },
   { g: "STEERING · INNER LOOP (encoders)", id: 10, n: "TRIM", min: -60, max: 60, step: 1,
     what: "Extra power for the RIGHT motor, so the encoders don't have to fight a weak motor. The MOTOR TEST (TEST page) works it out for you.",
     up: "More power to the right motor.", dn: "Less power to the right motor.",
@@ -583,10 +538,6 @@ const DEFS = [
     what: "Encoder pulses for a RIGHT 90. Starts at 130. (The encoder loop also uses LEFT + RIGHT TURN to know how many pulses make one degree.)",
     up: "Turns further.", dn: "Turns less.",
     when: "a RIGHT test turn isn't square." },
-  { g: "TURNS", id: 31, n: "TURN SLOW %", min: 0, max: 100, step: 1,
-    what: "How much of a turn is done at TURN SPEED; the rest is at TURN CRAWL. Starts at 67 (two thirds).",
-    up: "Fast for longer: quicker, coasts more.", dn: "Slows down sooner: more exact.",
-    when: "turns overshoot by different amounts each time (down)." },
 
   { g: "DISTANCE MATHS", id: 11, n: "WHEEL mm", min: 30, max: 45, step: 0.1,
     what: "Tire diameter. One wheel turn rolls π × this.",
@@ -607,10 +558,6 @@ const DEFS = [
     up: "Needs a bigger gap before it calls it open.",
     dn: "Calls openings sooner. Too low = it sees openings that aren't there when it wobbles.",
     when: "it stops in the middle of a corridor for no reason (up) or drives past real openings (down)." },
-  { g: "WALLS", id: 32, n: "OPEN COUNT", min: 1, max: 15, step: 1,
-    what: "A side must look open this many readings IN A ROW to count (a lost echo looks open for a reading or two). Starts at 4.",
-    up: "Harder to fool, but turns a bit later.", dn: "Sees openings sooner.",
-    when: "it stops for openings that aren't there (up)." },
   { g: "WALLS", id: 14, n: "ADVANCE mm", min: 0, max: 250, step: 1,
     what: "When a side opens up, it rolls this far more, so it turns in the middle of the opening.",
     up: "Turns later (further into the opening).",
@@ -626,14 +573,6 @@ const DEFS = [
     up: "Ignores openings for longer after a stop.", dn: "Looks for openings sooner.",
     when: "you're at a new maze: measure one cell with a tape." },
 
-  { g: "COLOUR + BATTERY", id: 36, n: "BRIGHTNESS WEIGHT %", min: 0, max: 200, step: 5,
-    what: "Colours are matched on their MIX of red/green/blue (so a shadow can't hide a pad). This says how much brightness counts too. Starts at 30.",
-    up: "Brightness matters more (dark vs light floor).", dn: "Only the mix matters: shadows and room light matter less.",
-    when: "the LIVE page mixes up the floor and a pad (up), or a pad is missed in a shadow (down)." },
-  { g: "COLOUR + BATTERY", id: 37, n: "MIN BATTERY V", min: 5, max: 8.4, step: 0.1,
-    what: "It won't start a run under this voltage (2S LiPo: 7.4 V normal). Starts at 7.0.",
-    up: "Safer for the battery.", dn: "Lets it run on a lower battery.",
-    when: "you know what you're doing: a low battery makes the motors and turns change." },
 ];
 const PRESETS = {
   slow:   { 1: 85,  2: 75, 3: 105, 4: 80,  5: 75 },
@@ -757,7 +696,7 @@ function setBar(id, n, cm, wallBelow) {
   fill.className = "fill " + (wall ? "wall" : "open");
   val.textContent = far ? "far" : cm.toFixed(1) + " cm";
 }
-function battClass(v) { const min = ST.set[37] || 7.0; return v > 7.4 ? "good" : v >= min ? "mid" : "bad"; }
+function battClass(v) { return v > 7.4 ? "good" : v >= 7.0 ? "mid" : "bad"; }
 
 /* colour: the same sum as the robot (colourGap in the sketch), so the bars show exactly why it picked what it picked */
 const COL_NAMES = ["FLOOR", "RED", "GREEN"], COL_VARS = ["var(--fg)", "var(--red)", "var(--green)"];
@@ -765,7 +704,7 @@ function colourGap(r, g, b, t) {
   const sum = r + g + b + 1, ts = t[0] + t[1] + t[2] + 1;
   const mix = Math.abs(r / sum - t[0] / ts) + Math.abs(g / sum - t[1] / ts) + Math.abs(b / sum - t[2] / ts);
   const bright = Math.abs(sum - ts) / Math.max(sum, ts);
-  return (mix + bright * (ST.set[36] ?? 30) / 100) * 1000;
+  return (mix + bright * 30 / 100) * 1000;
 }
 $("#col-gaps").innerHTML = COL_NAMES.map((n, i) => `<div class="bar"><span>${n}</span><div class="track"><div class="fill" id="cg-${i}" style="background:${COL_VARS[i]}"></div></div><b id="cg-${i}v">--</b></div>`).join("");
 function renderGaps() {
